@@ -40,6 +40,8 @@ CTrade trade;
 CArrayDouble recentPrices;
 int atrHandle = INVALID_HANDLE;
 
+
+
 //---- runtime state variables
 double  equityPeak = 0.0;
 double  dailyEquityOpen = 0.0;
