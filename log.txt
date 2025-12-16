@@ -1,0 +1,151 @@
+	01:50:44.749	Tester	account info found with currency USD
+CS	0	01:50:44.749	Network	1478 bytes of tester parameters loaded
+CS	0	01:50:44.749	Network	24260 bytes of input parameters loaded
+CS	0	01:50:44.819	Tester	initial deposit 1000.00 USD, leverage 1:100
+CS	0	01:50:44.819	Tester	successfully initialized
+CS	0	01:50:44.819	Network	1768 bytes of total initialization data received
+CS	0	01:50:44.819	Tester	11th Gen Intel Core i3-1115G4 @ 3.00GHz, 16082 MB
+CS	0	01:50:44.841	Symbols	GOLD.i#: symbol to be synchronized
+CS	0	01:50:44.842	Symbols	GOLD.i#: symbol synchronized already, 20 bytes received
+CS	0	01:50:44.842	History	GOLD.i#: history synchronization started
+CS	0	01:50:44.846	History	GOLD.i#: load 29 bytes of history data to synchronize in 0:00:00.002
+CS	0	01:50:44.846	History	GOLD.i#: history synchronized from 2014.01.02 to 2025.12.15
+CS	0	01:50:44.895	History	GOLD.i#,M15: history cache allocated for 46962 bars and contains 33385 bars from 2024.01.02 01:00 to 2025.05.30 23:45
+CS	0	01:50:44.895	History	GOLD.i#,M15: history begins from 2024.01.02 01:00
+CS	0	01:50:44.895	Tester	GOLD.i#,M15 (XMGlobal-MT5 2): every tick generating
+CS	0	01:50:44.895	Tester	GOLD.i#,M15: testing of Experts\CvICT.ex5 from 2025.06.01 00:00 to 2025.12.15 00:00 started with inputs:
+CS	0	01:50:44.895	Tester	  =
+CS	0	01:50:44.895	Tester	  WeeklyTargetPercent=3.0
+CS	0	01:50:44.895	Tester	  MaxWeeklyRisk=3.5
+CS	0	01:50:44.895	Tester	  CompoundWeekly=true
+CS	0	01:50:44.895	Tester	  =
+CS	0	01:50:44.895	Tester	  RiskPerTrade=1.5
+CS	0	01:50:44.895	Tester	  MaxDailyLoss=2.5
+CS	0	01:50:44.895	Tester	  MaxConsecLosses=4
+CS	0	01:50:44.895	Tester	  =
+CS	0	01:50:44.895	Tester	  London_KZ_Start=2
+CS	0	01:50:44.895	Tester	  London_KZ_End=5
+CS	0	01:50:44.895	Tester	  NY_KZ_Start=7
+CS	0	01:50:44.895	Tester	  NY_KZ_End=11
+CS	0	01:50:44.895	Tester	  Asian_Start=0
+CS	0	01:50:44.895	Tester	  Asian_End=7
+CS	0	01:50:44.895	Tester	  =
+CS	0	01:50:44.895	Tester	  RequireLiquiditySweep=true
+CS	0	01:50:44.895	Tester	  RequireOrderBlock=true
+CS	0	01:50:44.895	Tester	  RequireFVG=true
+CS	0	01:50:44.895	Tester	  MinStructureBreak=1.2
+CS	0	01:50:44.895	Tester	  Structure_Lookback=100
+CS	0	01:50:44.895	Tester	  =
+CS	0	01:50:44.895	Tester	  UseElliottWave=true
+CS	0	01:50:44.895	Tester	  Wave_Lookback=200
+CS	0	01:50:44.895	Tester	  Wave_Tolerance=0.15
+CS	0	01:50:44.895	Tester	  OnlyTradeWave3=true
+CS	0	01:50:44.895	Tester	  OnlyTradeWave5=false
+CS	0	01:50:44.895	Tester	  =
+CS	0	01:50:44.895	Tester	  UseOrderFlow=true
+CS	0	01:50:44.895	Tester	  VolumeProfile_Bars=50
+CS	0	01:50:44.895	Tester	  MinDeltaDivergence=60.0
+CS	0	01:50:44.895	Tester	  RequireVolumeSpike=true
+CS	0	01:50:44.895	Tester	  VolumeSpikeMult=1.5
+CS	0	01:50:44.895	Tester	  DetectAbsorption=true
+CS	0	01:50:44.895	Tester	  AbsorptionThreshold=2.0
+CS	0	01:50:44.895	Tester	  =
+CS	0	01:50:44.895	Tester	  UseFibonacci=true
+CS	0	01:50:44.895	Tester	  RequireFibLevel=true
+CS	0	01:50:44.895	Tester	  UseVWAP=true
+CS	0	01:50:44.895	Tester	  RequireHTF_Trend=true
+CS	0	01:50:44.895	Tester	  HTF=16388
+CS	0	01:50:44.895	Tester	  =
+CS	0	01:50:44.895	Tester	  RiskRewardRatio=3.0
+CS	0	01:50:44.895	Tester	  UseSmartScaling=true
+CS	0	01:50:44.895	Tester	  Scale_Wave3_At=1.618
+CS	0	01:50:44.895	Tester	  Scale_Wave5_At=2.618
+CS	0	01:50:44.895	Tester	  TrailToWaveStructure=true
+CS	0	01:50:44.943	History	GOLD.i#,H4: history cache allocated for 3035 bars and contains 2186 bars from 2024.01.02 00:00 to 2025.05.30 20:00
+CS	0	01:50:44.943	History	GOLD.i#,H4: history begins from 2024.01.02 00:00
+CS	0	01:50:44.943	CvICT (GOLD.i#,M15)	2025.06.01 00:00:00   ╔═════════════════════════════════════════════════════╗
+CS	0	01:50:44.943	CvICT (GOLD.i#,M15)	2025.06.01 00:00:00   ║  Ultimate Precision Trading System v4.0            ║
+CS	0	01:50:44.943	CvICT (GOLD.i#,M15)	2025.06.01 00:00:00   ╠═════════════════════════════════════════════════════╣
+CS	0	01:50:44.943	CvICT (GOLD.i#,M15)	2025.06.01 00:00:00   ║  ✓ ICT Smart Money Concepts                        ║
+CS	0	01:50:44.943	CvICT (GOLD.i#,M15)	2025.06.01 00:00:00   ║  ✓ Elliott Wave Theory                             ║
+CS	0	01:50:44.943	CvICT (GOLD.i#,M15)	2025.06.01 00:00:00   ║  ✓ Order Flow & Volume Profile                     ║
+CS	0	01:50:44.943	CvICT (GOLD.i#,M15)	2025.06.01 00:00:00   ║  ✓ Fibonacci Extensions                            ║
+CS	0	01:50:44.943	CvICT (GOLD.i#,M15)	2025.06.01 00:00:00   ║  ✓ VWAP Analysis                                   ║
+CS	0	01:50:44.943	CvICT (GOLD.i#,M15)	2025.06.01 00:00:00   ╠═════════════════════════════════════════════════════╣
+CS	0	01:50:44.943	CvICT (GOLD.i#,M15)	2025.06.01 00:00:00   ║  Weekly Target: 3.0%
+CS	0	01:50:44.943	CvICT (GOLD.i#,M15)	2025.06.01 00:00:00   ║  Risk/Trade: 1.5%
+CS	0	01:50:44.943	CvICT (GOLD.i#,M15)	2025.06.01 00:00:00   ╚═════════════════════════════════════════════════════╝
+CS	0	01:50:46.682	CvICT (GOLD.i#,M15)	2025.06.02 08:15:00   ╔═════════════════════════════════════════════╗
+CS	0	01:50:46.682	CvICT (GOLD.i#,M15)	2025.06.02 08:15:00   ║     VALIDATING BULLISH SETUP                ║
+CS	0	01:50:46.682	CvICT (GOLD.i#,M15)	2025.06.02 08:15:00   ╚═════════════════════════════════════════════╝
+CS	0	01:50:46.682	CvICT (GOLD.i#,M15)	2025.06.02 08:15:00   ✗ No liquidity sweep - REJECTED
+CS	0	01:50:46.682	CvICT (GOLD.i#,M15)	2025.06.02 08:30:00   ╔═════════════════════════════════════════════╗
+CS	0	01:50:46.682	CvICT (GOLD.i#,M15)	2025.06.02 08:30:00   ║     VALIDATING BULLISH SETUP                ║
+CS	0	01:50:46.682	CvICT (GOLD.i#,M15)	2025.06.02 08:30:00   ╚═════════════════════════════════════════════╝
+CS	0	01:50:46.682	CvICT (GOLD.i#,M15)	2025.06.02 08:30:00   ✗ No liquidity sweep - REJECTED
+CS	0	01:50:46.684	CvICT (GOLD.i#,M15)	2025.06.02 08:45:00   ╔═════════════════════════════════════════════╗
+CS	0	01:50:46.684	CvICT (GOLD.i#,M15)	2025.06.02 08:45:00   ║     VALIDATING BULLISH SETUP                ║
+CS	0	01:50:46.684	CvICT (GOLD.i#,M15)	2025.06.02 08:45:00   ╚═════════════════════════════════════════════╝
+CS	0	01:50:46.684	CvICT (GOLD.i#,M15)	2025.06.02 08:45:00   ✗ No liquidity sweep - REJECTED
+CS	0	01:50:46.685	CvICT (GOLD.i#,M15)	2025.06.02 09:00:00   ╔═════════════════════════════════════════════╗
+CS	0	01:50:46.685	CvICT (GOLD.i#,M15)	2025.06.02 09:00:00   ║     VALIDATING BULLISH SETUP                ║
+CS	0	01:50:46.685	CvICT (GOLD.i#,M15)	2025.06.02 09:00:00   ╚═════════════════════════════════════════════╝
+CS	0	01:50:46.685	CvICT (GOLD.i#,M15)	2025.06.02 09:00:00   ✗ No liquidity sweep - REJECTED
+CS	0	01:50:46.686	CvICT (GOLD.i#,M15)	2025.06.02 09:15:00   ╔═════════════════════════════════════════════╗
+CS	0	01:50:46.686	CvICT (GOLD.i#,M15)	2025.06.02 09:15:00   ║     VALIDATING BULLISH SETUP                ║
+CS	0	01:50:46.686	CvICT (GOLD.i#,M15)	2025.06.02 09:15:00   ╚═════════════════════════════════════════════╝
+CS	0	01:50:46.686	CvICT (GOLD.i#,M15)	2025.06.02 09:15:00   ✗ No liquidity sweep - REJECTED
+CS	0	01:50:46.688	CvICT (GOLD.i#,M15)	2025.06.02 09:30:00   ╔═════════════════════════════════════════════╗
+CS	0	01:50:47.226	CvICT (GOLD.i#,M15)	2025.06.05 08:45:00   ╔═════════════════════════════════════════════╗
+CS	0	01:50:47.226	CvICT (GOLD.i#,M15)	2025.06.05 08:45:00   ║     VALIDATING BEARISH SETUP                ║
+CS	0	01:50:47.226	CvICT (GOLD.i#,M15)	2025.06.05 08:45:00   ╚═════════════════════════════════════════════╝
+CS	0	01:50:47.226	CvICT (GOLD.i#,M15)	2025.06.05 08:45:00   ✓ Liquidity Swept: 3365.03
+CS	0	01:50:47.226	CvICT (GOLD.i#,M15)	2025.06.05 08:45:00   ✓ Order Block: 3377.38
+CS	0	01:50:47.226	CvICT (GOLD.i#,M15)	2025.06.05 08:45:00   ✗ Not in FVG - REJECTED
+CS	0	01:50:47.227	CvICT (GOLD.i#,M15)	2025.06.05 09:00:00   ╔═════════════════════════════════════════════╗
+CS	0	01:50:47.227	CvICT (GOLD.i#,M15)	2025.06.05 09:00:00   ║     VALIDATING BEARISH SETUP                ║
+CS	0	01:50:47.227	CvICT (GOLD.i#,M15)	2025.06.05 09:00:00   ╚═════════════════════════════════════════════╝
+CS	0	01:50:47.227	CvICT (GOLD.i#,M15)	2025.06.05 09:00:00   ✓ Liquidity Swept: 3365.03
+CS	0	01:50:47.227	CvICT (GOLD.i#,M15)	2025.06.05 09:00:00   ✓ Order Block: 3377.38
+CS	0	01:50:47.227	CvICT (GOLD.i#,M15)	2025.06.05 09:00:00   ✗ Not in FVG - REJECTED
+CS	0	01:50:47.228	CvICT (GOLD.i#,M15)	2025.06.05 09:15:00   ╔═════════════════════════════════════════════╗
+CS	0	01:50:47.228	CvICT (GOLD.i#,M15)	2025.06.05 09:15:00   ║     VALIDATING BEARISH SETUP                ║
+CS	0	01:50:47.228	CvICT (GOLD.i#,M15)	2025.06.05 09:15:00   ╚═════════════════════════════════════════════╝
+CS	0	01:50:47.228	CvICT (GOLD.i#,M15)	2025.06.05 09:15:00   ✓ Liquidity Swept: 3365.03
+CS	0	01:50:47.228	CvICT (GOLD.i#,M15)	2025.06.05 09:15:00   ✓ Order Block: 3377.38
+CS	0	01:50:47.228	CvICT (GOLD.i#,M15)	2025.06.05 09:15:00   ✗ Not in FVG - REJECTED
+CS	0	01:50:47.231	CvICT (GOLD.i#,M15)	2025.06.05 09:45:00   ╔═════════════════════════════════════════════╗
+CS	0	01:50:47.231	CvICT (GOLD.i#,M15)	2025.06.05 09:45:00   ║     VALIDATING BEARISH SETUP                ║
+CS	0	01:50:47.231	CvICT (GOLD.i#,M15)	2025.06.05 09:45:00   ╚═════════════════════════════════════════════╝
+CS	0	01:50:47.231	CvICT (GOLD.i#,M15)	2025.06.05 09:45:00   ✓ Liquidity Swept: 3365.03
+CS	0	01:50:47.231	CvICT (GOLD.i#,M15)	2025.06.05 09:45:00   ✓ Order Block: 3377.38
+CS	0	01:50:47.231	CvICT (GOLD.i#,M15)	2025.06.05 09:45:00   ✗ Not in FVG - REJECTED
+CS	0	01:50:47.232	CvICT (GOLD.i#,M15)	2025.06.05 10:00:00   ╔═════════════════════════════════════════════╗
+CS	0	01:50:47.232	CvICT (GOLD.i#,M15)	2025.06.05 10:00:00   ║     VALIDATING BEARISH SETUP                ║
+CS	0	01:50:47.232	CvICT (GOLD.i#,M15)	2025.06.05 10:00:00   ╚═════════════════════════════════════════════╝
+CS	0	01:50:47.232	CvICT (GOLD.i#,M15)	2025.06.05 10:00:00   ✓ Liquidity Swept: 3365.03
+CS	0	01:50:47.232	CvICT (GOLD.i#,M15)	2025.06.05 10:00:00   ✓ Order Block: 3368.87
+CS	0	01:50:47.232	CvICT (GOLD.i#,M15)	2025.06.05 10:00:00   ✗ Not in FVG - REJECTED
+CS	0	01:50:47.468	CvICT (GOLD.i#,M15)	2025.06.06 07:30:00   ╔═════════════════════════════════════════════╗
+CS	0	01:50:47.468	CvICT (GOLD.i#,M15)	2025.06.06 07:30:00   ║     VALIDATING BULLISH SETUP                ║
+CS	0	01:50:47.468	CvICT (GOLD.i#,M15)	2025.06.06 07:30:00   ╚═════════════════════════════════════════════╝
+CS	0	01:50:47.468	CvICT (GOLD.i#,M15)	2025.06.06 07:30:00   ✗ No liquidity sweep - REJECTED
+CS	0	01:50:47.469	CvICT (GOLD.i#,M15)	2025.06.06 07:45:00   ╔═════════════════════════════════════════════╗
+CS	0	01:50:47.469	CvICT (GOLD.i#,M15)	2025.06.06 07:45:00   ║     VALIDATING BULLISH SETUP                ║
+CS	0	01:50:47.469	CvICT (GOLD.i#,M15)	2025.06.06 07:45:00   ╚═════════════════════════════════════════════╝
+CS	0	01:50:47.469	CvICT (GOLD.i#,M15)	2025.06.06 07:45:00   ✗ No liquidity sweep - REJECTED
+CS	0	01:50:47.470	CvICT (GOLD.i#,M15)	2025.06.06 08:00:00   ╔═════════════════════════════════════════════╗
+CS	0	01:50:47.470	CvICT (GOLD.i#,M15)	2025.06.06 08:00:00   ║     VALIDATING BULLISH SETUP                ║
+CS	0	01:50:47.470	CvICT (GOLD.i#,M15)	2025.06.06 08:00:00   ╚═════════════════════════════════════════════╝
+CS	0	01:50:47.470	CvICT (GOLD.i#,M15)	2025.06.06 08:00:00   ✗ No liquidity sweep - REJECTED
+CS	0	01:50:47.471	CvICT (GOLD.i#,M15)	2025.06.06 08:15:00   ╔═════════════════════════════════════════════╗
+CS	0	01:50:47.471	CvICT (GOLD.i#,M15)	2025.06.06 08:15:00   ║     VALIDATING BULLISH SETUP                ║
+CS	0	01:50:47.471	CvICT (GOLD.i#,M15)	2025.06.06 08:15:00   ╚═════════════════════════════════════════════╝
+CS	0	01:50:47.471	CvICT (GOLD.i#,M15)	2025.06.06 08:15:00   ✗ No liquidity sweep - REJECTED
+CS	0	01:50:47.981	CvICT (GOLD.i#,M15)	2025.06.11 01:00:00   ╔══════════════════════════════════════════╗
+CS	0	01:50:47.981	CvICT (GOLD.i#,M15)	2025.06.11 01:00:00   ║  WEEKLY PERFORMANCE                      ║
+CS	0	01:50:47.981	CvICT (GOLD.i#,M15)	2025.06.11 01:00:00   ╠══════════════════════════════════════════╣
+CS	0	01:50:47.981	CvICT (GOLD.i#,M15)	2025.06.11 01:00:00   ║  P&L: $0.00 (0.00%)
+CS	0	01:50:47.981	CvICT (GOLD.i#,M15)	2025.06.11 01:00:00   ║  Trades: 0
+CS	0	01:50:47.981	CvICT (GOLD.i#,M15)	2025.06.11 01:00:00   ║  Target: ✗ MISS
+CS	0	01:50:47.981	CvICT (GOLD.i#,M15)	2025.06.11 01:00:00   ╚══════════════════════════════════════════╝
