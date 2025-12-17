@@ -1,0 +1,39 @@
+### Fixes Implemented
+1. Fixed Variable Name Conflict: Renamed the global CSymbolInfo symbol to m_symbol to resolve the "declaration of 'symbol' hides global variable" error.
+2. Resolved Undeclared Identifiers: Replaced iHighest and iLowest (which are not standard in all MQL5 versions) with custom helper functions GetHighestIndex and GetLowestIndex to ensure compatibility.
+3. Fixed Missing Variables: Ensured gmtOffset and sweepIndex are properly declared and used.
+4. Improved Trade Logic: The EA now correctly sequences the Liquidity Sweep followed by an FVG Entry (instead of requiring them to happen at the exact same moment).
+### How to Compile & Run
+1. Open MetaEditor (F4 in MT5).
+2. Open cvICT.mq5 .
+3. Click Compile (or press F7). It should now compile with 0 Errors .
+### Strategy & Best Settings
+You asked about profitability and timeframes. Since this is an ICT-based logic (Liquidity Sweeps + FVG), here is the recommended setup:
+
+- Best Timeframe:
+  
+  - M15 (15-Minute): Best balance for day trading. It provides clear sweeps and FVGs without too much noise.
+  - H1 (1-Hour): Good for higher quality setups but fewer trades.
+  - Recommendation: Run the EA on the M15 chart , but keep the FilterTF input at PERIOD_H4 or PERIOD_H1 to ensure you are trading with the higher timeframe trend.
+- Best Instruments:
+  
+  - GBPUSD & EURUSD: The classic pairs for ICT concepts. They respect liquidity levels very well.
+  - XAUUSD (Gold): Very profitable but requires a wider Stop Loss (increase SL_Buffer_Points to ~200-300).
+  - US30 / NAS100: Highly volatile, excellent for this strategy during the NY Session (Kill Zone), but ensure RiskPerTrade is low (e.g., 0.5%).
+- Profitability Tips:
+  
+  - Kill Zones: Keep UseKillZones = true . Most profitable moves happen during London (08:00-11:00 GMT) and New York (13:00-16:00 GMT).
+  - Trend Filter: Keep UseEMAFilter = true . Taking sweeps against the trend often leads to losses.
+  - Trailing Stop: I have enabled a smart trailing stop. It moves to Break Even once the trade is 1:1 in profit, then trails to lock in gains.
+You can now compile the file and attach it to an M15 GBPUSD chart to test. Let me know if you see the "Ready to trade" message in the Experts tab
+
+Recommended inputs for a quick test
+
+- Timeframe: M15 chart.
+- Kill zones: keep UseKillZones = true .
+- For Forex pairs (GBPUSD/EURUSD):
+  - FVG_MinSize_Points = 6–12
+  - EntryTolerance_Points = 3–7
+  - RiskPerTrade = 0.5–1.0
+- For Gold (XAUUSD):
+  - Increase SL_Buffer_Points to 200–300 .

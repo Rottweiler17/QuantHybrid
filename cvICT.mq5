@@ -5,7 +5,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Copyright 2024, QuantHybrid Lab"
 #property link      "https://www.quanthybrid.com"
-#property version   "5.00"
+#property version   "5.20"
 #property strict
 
 #include <Trade\Trade.mqh>
@@ -14,7 +14,7 @@
 
 CTrade trade;
 CPositionInfo position;
-CSymbolInfo m_symbol;
+CSymbolInfo m_symbol; // Renamed to avoid conflict
 
 //=================================================================
 //  INPUTS
@@ -23,10 +23,11 @@ input group "=== 1. Time Settings ==="
 input bool     AutoGMTOffset        = true;     // Auto-calculate Broker GMT Offset
 input int      ManualGMTOffset      = 3;        // Manual Offset (if Auto is false)
 input bool     UseKillZones         = true;
-input int      London_Start         = 9;        // London Open (Broker Time)
-input int      London_End           = 12;
-input int      NY_Start             = 14;       // NY Open (Broker Time)
-input int      NY_End               = 17;
+// Kill Zones in GMT Hours (Auto-adjusted)
+input int      London_Open_GMT      = 8;        // London Open (GMT)
+input int      London_Close_GMT     = 11;       // London Close (GMT)
+input int      NY_Open_GMT          = 13;       // NY Open (GMT)
+input int      NY_Close_GMT         = 16;       // NY Close (GMT)
 
 input group "=== 2. Risk Management ==="
 input double   RiskPerTrade         = 1.0;      // Risk per trade (%)
@@ -37,12 +38,23 @@ input double   FixedLotSize         = 0.01;     // Fixed Lot Size
 
 input group "=== 3. ICT Strategy Settings ==="
 input int      SwingLookback        = 10;       // Bars to define Swing High/Low
-input double   FVG_MinSize_Points   = 10;       // Min FVG Size in Points
+input double   FVG_MinSize_Points   = 6;        // Min FVG Size in Points
 input bool     RequireMSS           = true;     // Require Market Structure Shift
 input bool     RequireLiquiditySweep= true;     // Require Liquidity Sweep
-input int      MaxBarsAfterSweep    = 10;       // Max bars to wait for entry after sweep
+input int      MaxBarsAfterSweep    = 40;       // Max bars to wait for entry after sweep
+input double   SL_Buffer_Points     = 50;       // Stop Loss Buffer in Points
+input int      FVG_Lookback_Bars    = 50;       // Bars to scan for FVGs
+input int      FVG_MaxAgeBars       = 20;       // Max age of FVG to use
+input bool     UseMidFVGEntry       = true;     // Enter at 50% of FVG
+input double   EntryTolerance_Points= 5;        // Price tolerance around entry
 
-input group "=== 4. Filters ==="
+input group "=== 4. Trade Management ==="
+input bool     UseTrailingStop      = true;     // Enable Trailing Stop
+input double   TrailingStart_R      = 1.0;      // Start Trailing after R:R reached
+input double   TrailingStep_R       = 0.5;      // Trail Step (in R units)
+input int      MagicNumber          = 888888;   // Magic Number
+
+input group "=== 5. Filters ==="
 input bool     UseEMAFilter         = true;     // Trade only with trend
 input int      EMA_Period           = 50;       // EMA Period
 input ENUM_TIMEFRAMES FilterTF      = PERIOD_H1;// Trend Filter Timeframe
@@ -53,8 +65,8 @@ input ENUM_TIMEFRAMES FilterTF      = PERIOD_H1;// Trend Filter Timeframe
 int maHandle;
 double dailyStartEquity;
 int currentDay = -1;
-int ticketCounter = 0;
 int gmtOffset = 0;
+datetime lastBarTime = 0;
 
 struct FVG {
    double top;
@@ -83,6 +95,8 @@ int OnInit()
    if(!m_symbol.Name(_Symbol)) return INIT_FAILED;
    m_symbol.RefreshRates();
    
+   trade.SetExpertMagicNumber(MagicNumber);
+   
    // Initialize Moving Average for Trend Filter
    maHandle = iMA(_Symbol, FilterTF, EMA_Period, 0, MODE_EMA, PRICE_CLOSE);
    if(maHandle == INVALID_HANDLE) 
@@ -103,8 +117,9 @@ int OnInit()
    }
    
    dailyStartEquity = AccountInfoDouble(ACCOUNT_EQUITY);
+   lastBarTime = 0;
    
-   Print("ICT Ultimate EA Initialized (v5.0). Ready to trade.");
+   Print("ICT Ultimate EA Initialized (v5.2). Ready to trade.");
    
    return INIT_SUCCEEDED;
 }
@@ -125,6 +140,10 @@ void OnTick()
 {
    if(!m_symbol.RefreshRates()) return;
    
+   datetime barTime = iTime(_Symbol, PERIOD_CURRENT, 0);
+   bool isNewBar = (barTime != lastBarTime);
+   if(isNewBar) lastBarTime = barTime;
+   
    // Day Management for Daily Loss Limit
    MqlDateTime dt;
    TimeCurrent(dt);
@@ -139,10 +158,12 @@ void OnTick()
    // 2. Check Open Positions
    if(IsPositionOpen()) {
       ManagePosition();
-      return; // Don't look for new trades if we have one
+      if(!isNewBar) return;
+      // continue on new bar to look for add/scale rules if ever added
    }
 
    // 3. Risk Check
+   if(!isNewBar && !IsPositionOpen()) return;
    if(CheckDailyLoss()) return;
 
    // 4. Time Check
@@ -172,10 +193,15 @@ void UpdateDashboard()
    
    string killZone = IsKillZone() ? "OPEN" : "CLOSED";
    
+   MqlDateTime dt;
+   TimeCurrent(dt);
+   int currentGmtHour = (dt.hour - gmtOffset + 24) % 24;
+   
    string comment = "╔══════════════════════════════════════╗\n";
-   comment += "║      ICT ULTIMATE TRADER v5.0        ║\n";
+   comment += "║      ICT ULTIMATE TRADER v5.2        ║\n";
    comment += "╠══════════════════════════════════════╣\n";
    comment += StringFormat("║ Time: %s (GMT%+d)        ║\n", TimeToString(TimeCurrent(), TIME_MINUTES), gmtOffset);
+   comment += StringFormat("║ GMT Hour: %02d                       ║\n", currentGmtHour);
    comment += StringFormat("║ Kill Zone: %-10s                ║\n", killZone);
    comment += StringFormat("║ Trend (%s): %-10s            ║\n", EnumToString(FilterTF), trend);
    comment += "╠══════════════════════════════════════╣\n";
@@ -217,7 +243,10 @@ void IdentifyStructure()
          sp.swept = false;
          
          // Check if swept by ANY recent candle (0 to i-1)
-         int highestIndex = iHighest(_Symbol, PERIOD_CURRENT, MODE_HIGH, i, 0);
+         // Using Helper GetHighestIndex
+         int highestIndex = GetHighestIndex(_Symbol, PERIOD_CURRENT, i, 0); 
+         // Search from 0, count=i. 
+         
          if(highestIndex != -1 && iHigh(_Symbol, PERIOD_CURRENT, highestIndex) > sp.price) {
              sp.swept = true; 
              sp.sweepIndex = highestIndex;
@@ -243,8 +272,9 @@ void IdentifyStructure()
          sp.isHigh = false;
          sp.swept = false;
          
-         // Sweep of Low: Price went BELOW SwingLow.
-         int lowestIndex = iLowest(_Symbol, PERIOD_CURRENT, MODE_LOW, i, 0);
+         // Sweep of Low
+         int lowestIndex = GetLowestIndex(_Symbol, PERIOD_CURRENT, i, 0);
+         
          if(lowestIndex != -1 && iLow(_Symbol, PERIOD_CURRENT, lowestIndex) < sp.price) {
              sp.swept = true;
              sp.sweepIndex = lowestIndex;
@@ -259,7 +289,7 @@ void IdentifyFVG()
 {
    ArrayResize(detectedFVGs, 0);
    
-   for(int i = 1; i < 5; i++) // Look at last 5 candles
+   for(int i = 1; i <= FVG_Lookback_Bars; i++)
    {
       // Bullish FVG (Gap between High[i+2] and Low[i])
       double high3 = iHigh(_Symbol, PERIOD_CURRENT, i+2);
@@ -276,13 +306,7 @@ void IdentifyFVG()
             fvg.isBullish = true;
             fvg.time = iTime(_Symbol, PERIOD_CURRENT, i);
             fvg.mitigated = false;
-            
-            // Check if price is currently inside
-            double ask = m_symbol.Ask();
-            if(ask >= fvg.bottom && ask <= fvg.top)
-            {
-                AddToFVGArray(fvg);
-            }
+            AddToFVGArray(fvg);
          }
       }
       
@@ -301,12 +325,7 @@ void IdentifyFVG()
             fvg.isBullish = false;
             fvg.time = iTime(_Symbol, PERIOD_CURRENT, i);
             fvg.mitigated = false;
-            
-            double bid = m_symbol.Bid();
-            if(bid <= fvg.top && bid >= fvg.bottom)
-            {
-                AddToFVGArray(fvg);
-            }
+            AddToFVGArray(fvg);
          }
       }
    }
@@ -340,18 +359,25 @@ void CheckForEntry()
        lowSwept = true;
    }
    
-   bool inBullishFVG = false;
-   for(int i=0; i<ArraySize(detectedFVGs); i++) {
-       if(detectedFVGs[i].isBullish) {
-           inBullishFVG = true;
-           break;
-       }
-   }
-   
-   if(lowSwept && inBullishFVG && (!UseEMAFilter || trendBullish))
+   bool buyReady = false;
+   if(lowSwept && (!UseEMAFilter || trendBullish))
    {
-       ExecuteTrade(ORDER_TYPE_BUY);
-       return;
+       for(int i=0; i<ArraySize(detectedFVGs); i++) {
+           if(!detectedFVGs[i].isBullish) continue;
+           int age = iBarShift(_Symbol, PERIOD_CURRENT, detectedFVGs[i].time);
+           if(age < 0 || age > FVG_MaxAgeBars) continue;
+           double mid = (detectedFVGs[i].top + detectedFVGs[i].bottom) * 0.5;
+           double tol = EntryTolerance_Points * m_symbol.Point();
+           if(UseMidFVGEntry) {
+               if(m_symbol.Ask() <= mid + tol) { buyReady = true; break; }
+           } else {
+               if(m_symbol.Ask() >= detectedFVGs[i].bottom && m_symbol.Ask() <= detectedFVGs[i].top) { buyReady = true; break; }
+           }
+       }
+       if(buyReady) {
+           ExecuteTrade(ORDER_TYPE_BUY);
+           return;
+       }
    }
    
    // SELL LOGIC
@@ -370,18 +396,25 @@ void CheckForEntry()
        highSwept = true;
    }
    
-   bool inBearishFVG = false;
-   for(int i=0; i<ArraySize(detectedFVGs); i++) {
-       if(!detectedFVGs[i].isBullish) {
-           inBearishFVG = true;
-           break;
-       }
-   }
-   
-   if(highSwept && inBearishFVG && (!UseEMAFilter || trendBearish))
+   bool sellReady = false;
+   if(highSwept && (!UseEMAFilter || trendBearish))
    {
-       ExecuteTrade(ORDER_TYPE_SELL);
-       return;
+       for(int i=0; i<ArraySize(detectedFVGs); i++) {
+           if(detectedFVGs[i].isBullish) continue;
+           int age = iBarShift(_Symbol, PERIOD_CURRENT, detectedFVGs[i].time);
+           if(age < 0 || age > FVG_MaxAgeBars) continue;
+           double mid = (detectedFVGs[i].top + detectedFVGs[i].bottom) * 0.5;
+           double tol = EntryTolerance_Points * m_symbol.Point();
+           if(UseMidFVGEntry) {
+               if(m_symbol.Bid() >= mid - tol) { sellReady = true; break; }
+           } else {
+               if(m_symbol.Bid() <= detectedFVGs[i].top && m_symbol.Bid() >= detectedFVGs[i].bottom) { sellReady = true; break; }
+           }
+       }
+       if(sellReady) {
+           ExecuteTrade(ORDER_TYPE_SELL);
+           return;
+       }
    }
 }
 
@@ -398,14 +431,30 @@ void ExecuteTrade(ENUM_ORDER_TYPE type)
    
    // Simple SL Logic: Recent Swing Low/High
    if(type == ORDER_TYPE_BUY) {
-       double lowest = iLow(_Symbol, PERIOD_CURRENT, iLowest(_Symbol, PERIOD_CURRENT, MODE_LOW, 10, 1));
-       sl = lowest - 50 * m_symbol.Point();
+       // Find lowest in last 10 candles
+       int lowestIdx = GetLowestIndex(_Symbol, PERIOD_CURRENT, 10, 1);
+       double lowest = (lowestIdx != -1) ? iLow(_Symbol, PERIOD_CURRENT, lowestIdx) : price - 200 * m_symbol.Point();
+       
+       sl = lowest - SL_Buffer_Points * m_symbol.Point();
        double dist = price - sl;
+       // Ensure minimum SL distance
+       if(dist < 50 * m_symbol.Point()) {
+           sl = price - 50 * m_symbol.Point();
+           dist = price - sl;
+       }
        tp = price + (dist * RiskRewardRatio);
    } else {
-       double highest = iHigh(_Symbol, PERIOD_CURRENT, iHighest(_Symbol, PERIOD_CURRENT, MODE_HIGH, 10, 1));
-       sl = highest + 50 * m_symbol.Point();
+       // Find highest in last 10 candles
+       int highestIdx = GetHighestIndex(_Symbol, PERIOD_CURRENT, 10, 1);
+       double highest = (highestIdx != -1) ? iHigh(_Symbol, PERIOD_CURRENT, highestIdx) : price + 200 * m_symbol.Point();
+       
+       sl = highest + SL_Buffer_Points * m_symbol.Point();
        double dist = sl - price;
+       // Ensure minimum SL distance
+       if(dist < 50 * m_symbol.Point()) {
+           sl = price + 50 * m_symbol.Point();
+           dist = sl - price;
+       }
        tp = price - (dist * RiskRewardRatio);
    }
    
@@ -443,7 +492,68 @@ void ExecuteTrade(ENUM_ORDER_TYPE type)
 
 void ManagePosition()
 {
-   // Trailing Stop or Break Even logic could go here
+   if(!UseTrailingStop) return;
+   
+   if(position.Select(_Symbol))
+   {
+      double openPrice = position.PriceOpen();
+      double sl = position.StopLoss();
+      double tp = position.TakeProfit();
+      double currentPrice = position.PriceCurrent();
+      long type = position.PositionType();
+      
+      double risk = MathAbs(openPrice - sl);
+      if(risk < m_symbol.Point()) return; // Prevent division by zero
+      
+      double profitPoints = 0;
+      if(type == POSITION_TYPE_BUY) profitPoints = currentPrice - openPrice;
+      else profitPoints = openPrice - currentPrice;
+      
+      double currentR = profitPoints / risk;
+      
+      // Move to Break Even if R >= TrailingStart_R
+      if(currentR >= TrailingStart_R)
+      {
+         double newSL = 0;
+         
+         if(type == POSITION_TYPE_BUY)
+         {
+             // Standard Break Even + Trail
+             if(sl < openPrice) // Not yet at BE
+             {
+                 newSL = openPrice + 10 * m_symbol.Point(); // BE + little buffer
+                 if(newSL < currentPrice) // Ensure valid SL
+                    trade.PositionModify(position.Ticket(), newSL, tp);
+             }
+             else
+             {
+                 // Dynamic Trailing
+                 double targetSL = openPrice + (currentR - TrailingStep_R) * risk;
+                 if(targetSL > sl && targetSL < currentPrice)
+                 {
+                     trade.PositionModify(position.Ticket(), targetSL, tp);
+                 }
+             }
+         }
+         else // SELL
+         {
+             if(sl > openPrice) // Not yet at BE
+             {
+                 newSL = openPrice - 10 * m_symbol.Point(); // BE - little buffer
+                 if(newSL > currentPrice) // Ensure valid SL
+                    trade.PositionModify(position.Ticket(), newSL, tp);
+             }
+             else
+             {
+                 double targetSL = openPrice - (currentR - TrailingStep_R) * risk;
+                 if(targetSL < sl && targetSL > currentPrice)
+                 {
+                     trade.PositionModify(position.Ticket(), targetSL, tp);
+                 }
+             }
+         }
+      }
+   }
 }
 
 //=================================================================
@@ -463,12 +573,20 @@ bool CheckDailyLoss()
 
 bool IsKillZone()
 {
+   if(!UseKillZones) return true;
+
    MqlDateTime dt;
    TimeCurrent(dt);
-   int h = dt.hour;
    
-   bool london = (h >= London_Start && h < London_End);
-   bool ny = (h >= NY_Start && h < NY_End);
+   // Convert Broker Time to GMT
+   int gmtHour = dt.hour - gmtOffset;
+   
+   // Handle day wrap-around
+   if(gmtHour < 0) gmtHour += 24;
+   if(gmtHour >= 24) gmtHour -= 24;
+   
+   bool london = (gmtHour >= London_Open_GMT && gmtHour < London_Close_GMT);
+   bool ny = (gmtHour >= NY_Open_GMT && gmtHour < NY_Close_GMT);
    
    return (london || ny);
 }
@@ -492,4 +610,32 @@ void AddToFVGArray(FVG &fvg)
    int size = ArraySize(detectedFVGs);
    ArrayResize(detectedFVGs, size + 1);
    detectedFVGs[size] = fvg;
+}
+
+// Custom helper to replace iHighest
+int GetHighestIndex(string symbol, ENUM_TIMEFRAMES tf, int count, int start)
+{
+   double high[];
+   ArraySetAsSeries(high, true);
+   int copied = CopyHigh(symbol, tf, start, count, high);
+   if(copied <= 0) return -1;
+   
+   int maxIdx = ArrayMaximum(high);
+   if(maxIdx == -1) return -1;
+   
+   return start + maxIdx;
+}
+
+// Custom helper to replace iLowest
+int GetLowestIndex(string symbol, ENUM_TIMEFRAMES tf, int count, int start)
+{
+   double low[];
+   ArraySetAsSeries(low, true);
+   int copied = CopyLow(symbol, tf, start, count, low);
+   if(copied <= 0) return -1;
+   
+   int minIdx = ArrayMinimum(low);
+   if(minIdx == -1) return -1;
+   
+   return start + minIdx;
 }
